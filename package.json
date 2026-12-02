@@ -1,0 +1,15 @@
+{
+  "name": "plotsphere-ai-360-root",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev:web": "pnpm --filter @plotsphere/web dev",
+    "dev:api": "python -m uvicorn app.main:app --app-dir apps/api --reload --port 8000",
+    "build:web": "pnpm --filter @plotsphere/web build",
+    "test:api": "pytest apps/api/tests",
+    "test:web": "pnpm --filter @plotsphere/web test"
+  },
+  "devDependencies": {
+    "typescript": "^5.4.5"
+  }
+}

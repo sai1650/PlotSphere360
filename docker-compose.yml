@@ -1,0 +1,53 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: plotsphere-postgres
+    restart: always
+    environment:
+      POSTGRES_USER: plotsphere
+      POSTGRES_PASSWORD: plotsphere_secure_password
+      POSTGRES_DB: plotsphere_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    container_name: plotsphere-redis
+    ports:
+      - "6379:6379"
+
+  api:
+    build:
+      context: ./apps/api
+      dockerfile: Dockerfile
+    container_name: plotsphere-api
+    restart: always
+    environment:
+      DATABASE_URL: postgresql+psycopg2://plotsphere:plotsphere_secure_password@db:5432/plotsphere_db
+      REDIS_URL: redis://redis:6379/0
+      SECRET_KEY: plotsphere_production_secret_key_360
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+      - redis
+
+  web:
+    build:
+      context: ./apps/web
+      dockerfile: Dockerfile
+    container_name: plotsphere-web
+    restart: always
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:8000
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+
+volumes:
+  postgres_data:
